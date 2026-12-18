@@ -1,0 +1,14 @@
+name: Test
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - id: pt
+        uses: ./
+      - run: |
+          echo "Title: ${{ steps.pt.outputs.title }}"
+          test -n "${{ steps.pt.outputs.title }}"
