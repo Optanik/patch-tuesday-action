@@ -1,0 +1,71 @@
+name: Patch Tuesday Alert
+description: Post this month's Microsoft Patch Tuesday summary (fixes, Critical CVEs, exploited zero-days) to Slack, Teams or a GitHub issue
+author: Optanik
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  slack-webhook-url:
+    description: Slack incoming webhook URL (store it as a secret). Optional.
+    required: false
+  teams-webhook-url:
+    description: Microsoft Teams incoming webhook / Workflows URL (store it as a secret). Optional.
+    required: false
+  create-issue:
+    description: Set to "true" to open a GitHub issue in this repository with the summary.
+    required: false
+    default: "false"
+  github-token:
+    description: Token used to open the issue (only needed with create-issue).
+    required: false
+    default: ${{ github.token }}
+  feed-url:
+    description: Patch Tuesday RSS feed to read.
+    required: false
+    default: https://optanik.com/patch-tuesday/feed.xml
+
+outputs:
+  title:
+    description: 'Headline, e.g. "December 2026 Patch Tuesday: 1299 fixes, 97 Critical"'
+    value: ${{ steps.read.outputs.title }}
+  link:
+    description: Link to the full tracker page
+    value: ${{ steps.read.outputs.link }}
+  summary:
+    description: Plain-text summary with exploited and Critical CVEs
+    value: ${{ steps.read.outputs.summary }}
+
+runs:
+  using: composite
+  steps:
+    - id: read
+      shell: bash
+      env:
+        FEED_URL: ${{ inputs.feed-url }}
+      run: python3 "${{ github.action_path }}/patch_tuesday.py" read
+    - if: inputs.slack-webhook-url != ''
+      shell: bash
+      env:
+        WEBHOOK: ${{ inputs.slack-webhook-url }}
+        TITLE: ${{ steps.read.outputs.title }}
+        LINK: ${{ steps.read.outputs.link }}
+        SUMMARY: ${{ steps.read.outputs.summary }}
+      run: python3 "${{ github.action_path }}/patch_tuesday.py" slack
+    - if: inputs.teams-webhook-url != ''
+      shell: bash
+      env:
+        WEBHOOK: ${{ inputs.teams-webhook-url }}
+        TITLE: ${{ steps.read.outputs.title }}
+        LINK: ${{ steps.read.outputs.link }}
+        SUMMARY: ${{ steps.read.outputs.summary }}
+      run: python3 "${{ github.action_path }}/patch_tuesday.py" teams
+    - if: inputs.create-issue == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        REPO: ${{ github.repository }}
+        TITLE: ${{ steps.read.outputs.title }}
+        LINK: ${{ steps.read.outputs.link }}
+        SUMMARY: ${{ steps.read.outputs.summary }}
+      run: python3 "${{ github.action_path }}/patch_tuesday.py" issue
