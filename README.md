@@ -21,7 +21,7 @@ jobs:
     permissions:
       issues: write          # only needed for create-issue
     steps:
-      - uses: Optanik/patch-tuesday-action@v1
+      - uses: Optanik/patch-tuesday-action@v1.0.0
         with:
           slack-webhook-url: ${{ secrets.SLACK_WEBHOOK_URL }}
           # teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
