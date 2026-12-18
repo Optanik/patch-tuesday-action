@@ -1,5 +1,5 @@
 name: Patch Tuesday Alert
-description: Post this month's Microsoft Patch Tuesday summary (fixes, Critical CVEs, exploited zero-days) to Slack, Teams or a GitHub issue
+description: Post Microsoft Patch Tuesday (fixes, Critical CVEs, exploited zero-days) to Slack, Teams or a GitHub issue
 author: Optanik
 branding:
   icon: shield
